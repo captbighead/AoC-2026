@@ -15,23 +15,28 @@ except:
 	example_lines = ["Example"]
 
 def do_part_one_for(lines):
-	pass
+	all_ids = defaultdict(int)
+	for n in [int(ln) for ln in lines]:
+		all_ids[n] += 1
+	ids_sorted = sorted(all_ids.keys(), key=lambda x: all_ids[x], reverse=True)
+	return ids_sorted[0] * ids_sorted[1] * ids_sorted[2]
 
 def do_part_two_for(lines):
 	pass
 
 def solve_p1():
 	print(f"PART ONE\n--------\n")
-	print(f"This is the prompt for Part One of the problem.\n")
+	print(f"From the provided list of IDs, find the three most common and then "
+		  f"output their product.\n")
 
 	results = do_part_one_for(example_lines)
 	print(f"When we do part one for the example input:")
-	print(f"\tThe <THING THEY WANT> is {results}")
-	print(f"\tWe expected: <SOLUTION THEY WANT>\n")
+	print(f"\tThe product of the three most common IDs is {results}")
+	print(f"\tWe expected: 186276\n")
 
 	results = do_part_one_for(input_lines)
 	print(f"When we do part one for the actual input:")
-	print(f"\tThe <THING THEY WANT> is {results}\n")
+	print(f"\tThe product of the three most common IDs is {results}\n")
 
 def solve_p2():
 	return
