@@ -14,7 +14,7 @@ def import_solutions():
 import_solutions()
 
 def main():
-    print(("-"*23) + "\n- ADVENT OF CODE 202X -\n" + ("-"*23) + "\n")
+    print(("-"*23) + "\n- ADVENT OF CODE 2026 -\n" + ("-"*23) + "\n")
     while True:
         try:
             soln = int(input("Choose a day to solve: "))
@@ -27,7 +27,7 @@ def main():
                   f"solution index (1-25, or 0 to exit)\n")
             continue
         except ValueError:  # int() failed
-            print(f"Please enter a solution index as an integer (1-25, or 0 to "
+            print(f"Please enter a solution index as an integer (1-12, or 0 to "
                   "exit)\n")
 
         # When the solution is 0, we terminate.
@@ -40,7 +40,7 @@ def main():
             continue
 
         # -2 is another secret option: Reloads all the solution files so that 
-        # you can live update a solution.
+        # you can live-update a solution.
         if soln == -2:
             reload_solutions()
             continue
@@ -77,7 +77,7 @@ def main():
 def reload_solutions():
     print("Reloading Files:")
     existing = list(_SOLUTIONS.keys())
-    for i in range(1, 26):
+    for i in range(1, 13):
         # The solution exists now but didn't when we first started:
         if os.path.exists(f"solutions\\day{i}.py") and i not in existing:
             module = importlib.import_module(f"solutions.day{i}")
@@ -112,7 +112,7 @@ def generate_solution_files():
     # (based on loosey-goosey heuristics)
     print("Checking for existing solution files...")
     files_to_rewrite = []
-    for i in range(1,26):
+    for i in range(1,13):
         write_file_i = True     # Assume we want to write file i...
         overwrite_file = False  # ...because we assume it doesn't exist. 
 
