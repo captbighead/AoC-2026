@@ -22,7 +22,11 @@ def do_part_one_for(lines):
 	return ids_sorted[0] * ids_sorted[1] * ids_sorted[2]
 
 def do_part_two_for(lines):
-	pass
+	all_ids = defaultdict(int)
+	for n in [int(ln) for ln in lines]:
+		all_ids[n] += 1
+	ids_sorted = sorted(all_ids.keys(), key=lambda x: all_ids[x])
+	return ids_sorted[0] * ids_sorted[1] * ids_sorted[2]
 
 def solve_p1():
 	print(f"PART ONE\n--------\n")
@@ -39,18 +43,17 @@ def solve_p1():
 	print(f"\tThe product of the three most common IDs is {results}\n")
 
 def solve_p2():
-	return
 	print(f"PART TWO\n--------\n")
 	print(f"This is the prompt for Part Two of the problem.\n")
 
 	results = do_part_two_for(example_lines)
 	print(f"When we do part two for the example input:")
-	print(f"\tThe <THING THEY WANT> is {results}")
-	print(f"\tWe expected: <SOLUTION THEY WANT>\n")
+	print(f"\tThe product of the three least common IDs is {results}")
+	print(f"\tWe expected: 193050\n")
 
 	results = do_part_two_for(input_lines)
 	print(f"When we do part two for the actual input:")
-	print(f"\tThe <THING THEY WANT> is {results}\n")
+	print(f"\tThe product of the three least common IDs is {results}\n")
 
 def print_header():
-	print("--- DAY 1: <TITLE GOES HERE> ---\n")
+	print("--- DAY 1: DUSTY SHED ---\n")
