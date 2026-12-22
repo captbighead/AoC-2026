@@ -10,6 +10,7 @@ from collections import deque
 try:
 	input_lines = io.read_input_as_lines(4)
 	example_lines = io.read_example_as_lines(4)
+	example_lines_2 = io.read_example_as_lines(4, 2)
 except:
 	input_lines = ["Input Lines Not Found"]
 	example_lines = ["Example"]
@@ -56,6 +57,8 @@ def do_part_one_for(lines):
 	return total_instrs
 
 def do_part_two_for(lines):
+	# print("".join(lines))		# inspection to see if it's a "join" issue
+	# (It was actually a "wrong example" issue ;))
 	return p1_barcode_solve("".join(lines))
 
 def solve_p1():
@@ -76,7 +79,7 @@ def solve_p2():
 	print(f"PART TWO\n--------\n")
 	print(f"Okay but do it again with one the input as one big barcode. .\n")
 
-	results = do_part_two_for(example_lines)
+	results = do_part_two_for(example_lines_2)
 	print(f"When we do part two for the example input:")
 	print(f"\tThe total number of required instructions is {results}")
 	print(f"\tWe expected: 16 again\n")
