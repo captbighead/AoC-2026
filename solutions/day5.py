@@ -1,6 +1,7 @@
 # Imports from personal library
 import utilities.io as io
 from itertools import product
+from collections import deque
 
 try:
 	input_lines = io.read_input_as_lines(5)
@@ -45,7 +46,16 @@ def do_part_one_for(lines):
 	return sum(trio_space)
 
 def do_part_two_for(lines):
-	pass
+	buttons = [fn for fn in generate_buttons(lines[0]).values()]
+	searched = set([0])
+	search_space = deque([(0, fn) for fn in buttons])
+	while search_space:
+		mem, btn = search_space.popleft()
+		out = btn(mem)
+		if out not in searched and len(str(out)) <= 4:
+			searched.add(out)
+			search_space.extend([(out, fn) for fn in buttons])
+	return sum(searched)
 
 def solve_p1():
 	print(f"PART ONE\n--------\n")
@@ -63,18 +73,19 @@ def solve_p1():
 		  f"es is {results}\n")
 
 def solve_p2():
-	return
 	print(f"PART TWO\n--------\n")
 	print(f"This is the prompt for Part Two of the problem.\n")
 
 	results = do_part_two_for(example_lines)
 	print(f"When we do part two for the example input:")
-	print(f"\tThe <THING THEY WANT> is {results}")
-	print(f"\tWe expected: <SOLUTION THEY WANT>\n")
+	print(f"\tThe sum of the full space of numbers that can be generated (with "
+		  f"4 digits or fewer) is {results}")
+	print(f"\tWe expected: 35332647\n")
 
 	results = do_part_two_for(input_lines)
 	print(f"When we do part two for the actual input:")
-	print(f"\tThe <THING THEY WANT> is {results}\n")
+	print(f"\tThe sum of the full space of numbers that can be generated (with "
+		  f"4 digits or fewer) is {results}\n")
 
 def print_header():
 	print("--- DAY 5: RHYTHMIC FACTORY ---\n")
