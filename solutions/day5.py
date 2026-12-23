@@ -1,11 +1,6 @@
 # Imports from personal library
-from utilities.vector import vector
-import utilities.algos as algos
 import utilities.io as io
-
-# Imports from standard libraries I find myself using all the time
-from collections import defaultdict
-from collections import deque
+from itertools import product
 
 try:
 	input_lines = io.read_input_as_lines(5)
@@ -14,8 +9,40 @@ except:
 	input_lines = ["Input Lines Not Found"]
 	example_lines = ["Example"]
 
+def generate_buttons(line:str):
+	buttons = [t[1:-1] for t in line.split(" ")]
+	funcs = {}
+	for btn in buttons: 
+		if len(btn) == 1:
+			fn = lambda mem, btn=btn: mem * 10 + int(btn)
+		if btn[0] == "*":
+			fn = lambda mem, btn=btn: mem * int(btn[1:])
+		if btn[0] == "/":
+			fn = lambda mem, btn=btn: mem // int(btn[1:])
+		if btn == "oct":
+			fn = lambda mem: int(format(mem, 'o'))
+		if btn == 'bksp':
+			fn = lambda mem: mem // 10
+		if len(btn.split("->")) == 2:
+			ab = [t for t in btn.split("->")]
+			fn = lambda mem, ab=ab: int(str(mem).replace(ab[0], ab[1]))
+		funcs[btn] = fn
+	return funcs
+
 def do_part_one_for(lines):
-	pass
+	btns = generate_buttons(lines[0])
+	trio_space = set([])
+	for a, b, c in product(btns.keys(), repeat=3):
+		mem = 0
+		# print(f"{mem} -> [{a}] -> ", end="")	# Debugging: 
+		mem = btns[a](mem)
+		# print(f"{mem} -> [{b}] -> ", end="")	# Debugging: 
+		mem = btns[b](mem)
+		# print(f"{mem} -> [{c}] -> ", end="")	# Debugging: 
+		mem = btns[c](mem)
+		# print(f"{mem}")							# Debugging: 
+		trio_space.add(mem)
+	return sum(trio_space)
 
 def do_part_two_for(lines):
 	pass
@@ -26,12 +53,14 @@ def solve_p1():
 
 	results = do_part_one_for(example_lines)
 	print(f"When we do part one for the example input:")
-	print(f"\tThe <THING THEY WANT> is {results}")
-	print(f"\tWe expected: <SOLUTION THEY WANT>\n")
+	print(f"\tThe sum of numbers they can input with just three button presses "
+		  f"is {results}")
+	print(f"\tWe expected: 4268\n")
 
 	results = do_part_one_for(input_lines)
 	print(f"When we do part one for the actual input:")
-	print(f"\tThe <THING THEY WANT> is {results}\n")
+	print(f"\tThe number of numbers they can input with just three button press"
+		  f"es is {results}\n")
 
 def solve_p2():
 	return
@@ -48,4 +77,4 @@ def solve_p2():
 	print(f"\tThe <THING THEY WANT> is {results}\n")
 
 def print_header():
-	print("--- DAY 5: <TITLE GOES HERE> ---\n")
+	print("--- DAY 5: RHYTHMIC FACTORY ---\n")
