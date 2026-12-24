@@ -32,15 +32,10 @@ def parse(lines):
 
 
 def do_part_one_for(lines):
-	# Idea for finding the middle: We can easily identify the four corners. Let 
-	# any corner be (0, 0). The two adjacencies it has are (1, 0) and (0, 1). 
-	# Those two lights have two adjacencies themselves: (0, 0) which we already
-	# know the identity of, and (1, 1). Because we know which of (1, 1)'s 4 
-	# adjacencies are above and to the left of it, we can treat it and its two 
-	# remaining neighbours the same way as we treated (0, 0), (1, 0), and (0, 1)
-	# and repeat the entire exercise along the line y=x. The end of it will be
-	# the opposite corner, and then the middle is the goal.
 	grid_graph = parse(lines)
+
+	# If we know how long each side of the grid is, we can find out how many 
+	# steps in from the corner is the center. 
 	grid_edge_length = int(sqrt(len(grid_graph.keys())))
 	
 	def next_corner(corner, es_set):
@@ -65,14 +60,106 @@ def do_part_one_for(lines):
 		if len(es) == 2:
 			break
 	
+	# Take a number of steps that will put you halfway along the diagonal; that
+	# is your middle light. 
 	for i in range(grid_edge_length//2):
 		v, es = next_corner(v, es)
 	
 	return v
 
+def traverse_diagonal(graph, cell, fwds):
+	fwd_1, fwd_2 = fwds
+	diags = graph[fwd_1].intersection(graph[fwd_2])
+	diags.remove(cell)
+	next_c = diags.pop()
+	next_fwds = graph[next_c].difference(fwds)
+	return next_c, next_fwds
+
+def traverse_edge(graph, cell, last_cell):
+	cell_neighbours = graph[cell].copy()
+	cell_neighbours.remove(last_cell)
+
+	if len(cell_neighbours) == 1:
+		return cell_neighbours.pop(), cell
+
+	opt_1, opt_2 = cell_neighbours
+	if len(graph[opt_1]) < 4:
+		return opt_1, cell
+	else:
+		return opt_2, cell
+	
+def print_map(xy_id, l):
+	with open(f"print_maps\\day_6.txt", "w") as f:
+		print("."*(l*5+1), file=f)
+		for y in range(l):
+			print(".", end="", file=f)
+			for x in range(l):
+				id = xy_id.get((x, y), -1)
+				val = f"{id:04d}" if id != -1 else "____"
+				print(f"{val}.", end="", file=f)
+			print("\n", end="", file=f)
+			print("."*(l*5+1), file=f)
+
 
 def do_part_two_for(lines):
-	pass
+	# Alternative traversal technique: Start at a corner, it's (0, 0). Pick a 
+	# neighbour. It's (1, 0). (1, 0) has three neighbours, one of which we've
+	# already positioned, one which is directly south, and another which is 
+	# directly east (it's also an edge cell, with 3 neighbours)
+	grid_graph = parse(lines)
+	grid_size = int(sqrt(len(grid_graph.keys())))
+
+	# Haven't committed to a way to represent this yet, so I'm just gonna cover
+	# my bases. 
+	unmapped = set([c for c in grid_graph.keys()])
+	map_id_xy = {}
+	map_xy_id = {}
+	def log_cell(id, xy):
+		map_id_xy[id] = xy
+		map_xy_id[xy] = id
+		unmapped.remove(id)
+
+	# Isolate any corner. It's now the NW most corner. Save its neighbours; they
+	# will be our launching off points to define the space. 
+	for origin, origin_es in grid_graph.items():
+		if len(origin_es) == 2:
+			break
+	log_cell(origin, (0, 0))
+
+	# Now define the x=y line, the same way we did in P1, but complete this time
+	cell = origin
+	cell_es = origin_es
+	steps = 0
+	while len(cell_es) == 2:
+		cell, cell_es = traverse_diagonal(grid_graph, cell, cell_es)
+		steps += 1
+		log_cell(cell, (steps, steps))
+	
+	# Now we'll pick one of the origin neighbours to be east, and the other to 
+	# be south. We'll then fill out those lines too. 
+	east, south = origin_es
+	last = origin
+
+	# First east 
+	steps = 1
+	while steps < grid_size:
+		log_cell(east, (steps, 0))
+		east, last = traverse_edge(grid_graph, east, last)
+		steps += 1
+
+	# Then reset to do south
+	last = origin
+	steps = 1
+	while steps < grid_size:
+		log_cell(south, (0, steps))
+		south, last = traverse_edge(grid_graph, south, last)
+		steps += 1
+	
+	print_map(map_xy_id, grid_size)
+		
+
+
+	
 
 def solve_p1():
 	print(f"PART ONE\n--------\n")
@@ -88,18 +175,17 @@ def solve_p1():
 	print(f"\tThe ID of the light in the middle of the grid is {results}\n")
 
 def solve_p2():
-	return
 	print(f"PART TWO\n--------\n")
 	print(f"This is the prompt for Part Two of the problem.\n")
 
 	results = do_part_two_for(example_lines)
 	print(f"When we do part two for the example input:")
-	print(f"\tThe <THING THEY WANT> is {results}")
-	print(f"\tWe expected: <SOLUTION THEY WANT>\n")
+	print(f"\tThe co-ordinates of {P2_KEY_EX[0]} is {results}")
+	print(f"\tWe expected: (12, 22)\n")
 
 	results = do_part_two_for(input_lines)
 	print(f"When we do part two for the actual input:")
-	print(f"\tThe <THING THEY WANT> is {results}\n")
+	print(f"\tThe co-ordinates of {P2_KEY[0]} is {results}\n")
 
 def print_header():
 	print("--- DAY 6: OBSCURED AIRFIELD ---\n")
